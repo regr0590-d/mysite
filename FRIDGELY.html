@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FRIDGELY</title>
+<meta name="claude:search" content="FRIDGELY is an AI kitchen assistant: scan a fridge photo or type ingredients, confirm them, get recipes and cook step by step. Emerald and cream design in English, Arabic and French.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Tajawal:wght@400;500;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f1e4;--card:#fff;--ink:#222825;--soft:#68716b;--em:#0f5b43;--on:#fff;--tint:#e3eedd;--warn:#a5521c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101713;--card:#1a241e;--ink:#eef0e8;--soft:#a3aea6;--em:#2f8a67;--tint:#21342a;--warn:#f0a567}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101713;--card:#1a241e;--ink:#eef0e8;--soft:#a3aea6;--em:#2f8a67;--tint:#21342a;--warn:#f0a567}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Tajawal,system-ui,sans-serif;min-height:100vh;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cpath fill='none' stroke='%232f8a67' stroke-opacity='.17' stroke-width='1.2' d='M18 18h36v36H18zM36 10.5L61.5 36 36 61.5 10.5 36zM0 36h10.5M61.5 36H72M36 0v10.5M36 61.5V72'/%3E%3C/svg%3E")}
+.card{box-shadow:0 6px 20px #0f5b4318}
+.hello{text-align:center;padding:48px 22px;margin-top:20px}.hello:after{display:none}.hello .big{font-size:80px}.hello h1{margin:8px 0 20px}.hello select{color:#222825;background:#fff}
+.chips button{padding:9px 13px;background:var(--tint)}
+main{max-width:480px;margin:auto;padding:16px 16px 100px}
+h1,h2,h3,.logo{font-family:Fraunces,Tajawal,serif;line-height:1.2;margin:16px 0 10px}
+header{display:flex;justify-content:space-between;align-items:center}.logo{font-size:22px;margin:0;color:var(--em)}
+button,input,select,.file{font:inherit;color:inherit;border:0;border-radius:14px;padding:11px 14px;background:var(--card)}
+button,.file{cursor:pointer;font-weight:700}.p{background:var(--em);color:var(--on)}.w{width:100%;display:block;text-align:center;margin:8px 0}
+button:disabled{opacity:.5}:focus-visible{outline:3px solid #7bc47f}
+.fridge{background:linear-gradient(160deg,#17775a,#0a3d2d);color:#fff;border-radius:32px;padding:24px;position:relative;margin-top:14px}
+.fridge:after{content:"";position:absolute;inset-inline-end:16px;top:28px;width:7px;height:70px;border-radius:9px;background:#ffffff80}
+.fridge h1{font-size:30px;margin:0 20px 18px 0}.fridge .file{display:block;text-align:center;background:#f6f1e4;color:#0f5b43}
+input[type=file]{display:none}
+.card{background:var(--card);border-radius:20px;padding:14px;margin:10px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>.g{flex:1;min-width:0}
+.card input,.card select{background:var(--bg)}
+.dish{display:flex;gap:14px;width:100%;text-align:start;align-items:center}.em{font-size:42px;background:var(--tint);border-radius:50%;width:70px;height:70px;display:grid;place-items:center;flex:none}
+small,.s{color:var(--soft);font-weight:400}.warn{color:var(--warn)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;font-size:13px;padding:8px 2px}nav .on{background:var(--tint)}
+.step{font-size:26px;font-family:Fraunces,Tajawal,serif;min-height:160px}
+.spin{width:48px;height:48px;border:5px solid var(--tint);border-top-color:var(--em);border-radius:50%;margin:60px auto 16px;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+body{background-image:radial-gradient(90% 190px at 0 0,#2f8a6740 69%,#0000 70%),radial-gradient(80% 140px at 100% 0,#9ccc6540 69%,#0000 70%);background-repeat:no-repeat}
+.welcome{position:fixed;inset:0;overflow:hidden;background:linear-gradient(#fffaf0 55%,#f8ecd2 79%,#c98f55 79%,#e0ae72);color:#0f5b43;display:grid;place-content:center;text-align:center;padding:20px}
+.welcome h1{font:700 46px Tajawal,sans-serif;margin:0}.welcome h1 b{color:#7cab35}.welcome p{max-width:250px;margin:6px auto 14px;font-weight:700}.welcome select{background:#fff;color:#222825}
+.welcome i{position:absolute;font:600 19px Caveat,Tajawal,cursive;text-align:center}.welcome i span{display:block;font-size:54px;font-style:normal;filter:drop-shadow(0 8px 6px #0003)}
+.welcome:before,.welcome:after{content:"";position:absolute;width:75%;height:70px;background:linear-gradient(90deg,#0f5b43,#7cab35)}.welcome:before{top:-35px;left:-15%;border-radius:50%}.welcome:after{bottom:-45px;right:-15%;border-radius:50%}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}.quick button{min-height:70px}
+body{--a:#2f8a67;--b:#f2a541}body[data-v=globe]{--a:#2a7f9e;--b:#e76f51}body[data-v=recipes],body[data-v=detail]{--a:#e07a3f;--b:#7cab35}body[data-v=saved]{--a:#c8557a;--b:#f2a541}body[data-v=kit]{--a:#7cab35;--b:#2a9d8f}
+#bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:radial-gradient(circle at 0 8%,color-mix(in srgb,var(--a) 38%,transparent),transparent 45%),radial-gradient(circle at 100% 55%,color-mix(in srgb,var(--b) 32%,transparent),transparent 48%),radial-gradient(circle at 10% 100%,color-mix(in srgb,var(--a) 28%,transparent),transparent 45%)}
+#bg span{position:absolute;font-size:46px;opacity:.28;animation:float 9s ease-in-out infinite alternate}@keyframes float{to{transform:translateY(-34px) rotate(18deg)}}
+main{position:relative;z-index:1}
+.card{background:color-mix(in srgb,var(--card) 86%,transparent);border:1px solid color-mix(in srgb,var(--a) 22%,transparent)}
+.dish .em{background:radial-gradient(circle,var(--card) 52%,color-mix(in srgb,var(--b) 45%,var(--card)) 54%)}
+nav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:480px;margin:auto;border-radius:24px;padding:6px;box-shadow:0 8px 30px #0003}nav .on{background:var(--em);color:var(--on)}
+.macros{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.macros div{background:var(--card);border-radius:16px;padding:10px 2px;border-bottom:4px solid var(--b)}.macros b{display:block;font-size:20px}
+@media(prefers-reduced-motion:reduce){#bg span{animation:none}}
+body[data-v]{--a:#0f5b43;--b:#7cab35}
+#bg span{opacity:.18}.card{background:color-mix(in srgb,var(--card) 95%,transparent)}
+.welcome i{background:#ffffffd9;border-radius:20px;padding:4px 12px;box-shadow:0 10px 24px #6b4a2025}.welcome i:after{content:"";display:block;width:26px;height:12px;margin:auto;border-bottom:2px solid #0f5b43;border-radius:0 0 50% 50%}
+.shot{position:relative;border-radius:24px;overflow:hidden;margin-top:16px;border:3px solid var(--em)}.shot img{display:block;width:100%;max-height:48vh;object-fit:cover}.shot:after{content:"";position:absolute;left:0;right:0;height:3px;background:#b6f27c;box-shadow:0 0 18px 6px #7cab35;animation:sc 1.8s ease-in-out infinite alternate}@keyframes sc{from{top:3%}to{top:96%}}
+.magic{text-align:center;font-size:34px;margin-top:20px}
+@media(prefers-reduced-motion:reduce){.shot:after{animation:none;top:50%}}
+html:root:root{color-scheme:light;--bg:#fff6e4;--card:#fff;--ink:#17261e;--soft:#506056;--em:#0f6b48;--on:#fff;--tint:#e1f0d6;--warn:#a5461a}
+body{background-image:none}
+#bg{background:radial-gradient(130% 230px at 50% -50px,#0b5a3e 68%,#7cab35 69%,#7cab35 72%,transparent 73%),radial-gradient(120% 190px at 50% 105%,#0f6b48 62%,#7cab35 63%,transparent 66%),linear-gradient(#fff9ec,#ffe9bd)}
+#bg span{opacity:.8;font-size:58px;filter:drop-shadow(0 10px 8px #0003)}
+.card{background:#fff;box-shadow:0 8px 22px #6b4a2024}
+header{background:#fff;border-radius:22px;padding:8px 14px;box-shadow:0 8px 22px #0003}
+#bg{background:linear-gradient(#f1f6ec,#fbf7ee 320px)}#bg span{display:none}
+header{box-shadow:0 2px 12px #0f5b4318}.card{box-shadow:0 3px 14px #17402c14;border:0}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tiles button{text-align:start;padding:16px;min-height:108px;box-shadow:0 3px 14px #17402c14}.tiles span{display:block;font-size:34px}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.scroll button{flex:none;box-shadow:0 2px 8px #17402c18}
+.pill{display:inline-block;background:#fff0d9;color:#8a4b00;border-radius:20px;padding:0 10px;margin-top:4px;font-size:13px}
+nav svg{display:block;margin:0 auto 2px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html:root:root{--bg:#f8f3e8;--em:#124a35;--ink:#14241c}
+#bg{background:linear-gradient(180deg,#0c3225 0,#165a40 150px,#f8f3e800 340px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath fill='none' stroke='%23b8934a' stroke-opacity='.2' d='M40 0Q40 40 80 40Q40 40 40 80Q40 40 0 40Q40 40 40 0'/%3E%3C/svg%3E"),#f8f3e8}
+header{background:#fffdf7;border:1px solid #d8bd7c}.pill,.dish .pill{display:none}
+main h2{position:relative;overflow:hidden;background:linear-gradient(135deg,#0c3225,#1d6b4b);color:#fff8e6;border:1px solid #d8bd7c;border-radius:26px;padding:34px 20px;box-shadow:0 14px 30px #0c322540}
+main h2:after{content:"🌿";position:absolute;inset-inline-end:14px;top:14px;font-size:62px;opacity:.55}
+body[data-v=globe] h2{background:linear-gradient(135deg,#5a2415,#a4532c)}body[data-v=globe] h2:after{content:"🥘"}body[data-v=sport] h2{background:linear-gradient(135deg,#101c2c,#28506b)}body[data-v=sport] h2:after{content:"🥗"}body[data-v=kit] h2:after{content:"🧺"}body[data-v=saved] h2{background:linear-gradient(135deg,#4a1630,#8c3a5c)}body[data-v=recipes] h2:after{content:"🍽️"}
+.card,.tiles button{border:1px solid #b8934a38;border-radius:22px}
+nav{background:#0c3225;color:#e9e2cf;border:1px solid #d8bd7c}nav button{background:none;color:inherit}nav .on{background:#d8bd7c;color:#0c3225}
+.tabs{display:flex;background:#fff;border-radius:18px;padding:4px;margin:12px 0;border:1px solid #b8934a55}.tabs button{flex:1;padding:9px 4px;background:none}.tabs .on{background:var(--em);color:#fff}
+.line{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #b8934a30}
+.dish[hidden]{display:none}
+.bub{padding:12px 14px;border-radius:18px;margin:8px 0;max-width:94%;overflow-wrap:anywhere}.bu{background:var(--em);color:#fff;margin-inline-start:auto}.ba{background:#fff;border:1px solid #b8934a38}.ba h3{font-size:18px;margin:8px 0 4px}.ba p{margin:6px 0}.ba table{border-collapse:collapse;width:100%}.ba td,.ba th{border:1px solid #b8934a55;padding:5px;font-size:14px}
+textarea{font:inherit;border:1px solid #b8934a55;border-radius:14px;padding:10px;background:#fff;color:inherit}.cin{position:sticky;bottom:84px;background:var(--bg);padding:8px 0}
+</style></head><body><div id="bg" aria-hidden="true"><span style="top:12%;left:4%">🍋</span><span style="top:28%;right:3%;animation-delay:-3s">🥑</span><span style="top:48%;left:2%;animation-delay:-5s">🍅</span><span style="top:66%;right:6%;animation-delay:-2s">🌿</span><span style="top:82%;left:12%;animation-delay:-7s">🥕</span></div><main id="app"></main>
+<script>
+const T={
+chat:["Chef","الطبّاخ","Chef"],newc:["+ New chat","+ محادثة جديدة","+ Nouveau chat"],gal:["🖼 Choose from gallery","🖼 اختر من المعرض","🖼 Choisir dans la galerie"],bigimg:["This photo could not be read. Try a smaller photo.","تعذّرت قراءة الصورة. جرّب صورة أصغر.","Photo illisible. Essayez une plus petite."],
+opt:["Optional alternative","بديل اختياري","Alternative facultative"],althint:["↔ shows optional alternatives for an ingredient.","↔ يعرض بدائل اختيارية للمكوّن.","↔ propose des alternatives facultatives."],
+mine:["Enter values from a package label (per 100 g)","أدخل القيم من ملصق المنتج (لكل 100 غ)","Saisir l’étiquette d’un produit (pour 100 g)"],lab:["Values you copied from a label (per quantity). Not checked by the app.","قيم نقلتَها من الملصق، ولم يتحقق منها التطبيق.","Valeurs recopiées par vous, non vérifiées par l’application."],bad:["Check the name and numbers.","تأكد من الاسم والأرقام.","Vérifiez le nom et les valeurs."],
+ti:["Ingredients","المكونات","Ingrédients"],tm:["Method","الطريقة","Préparation"],tn:["Nutrition","التغذية","Nutrition"],s0:["Search","بحث","Recherche"],s1:["My day","يومي","Ma journée"],s2:["Ideas","اقتراحات","Idées"],fib:["Fiber","الألياف","Fibres"],gr:["Quantity in grams","الكمية بالغرام","Quantité en grammes"],addto:["Add to","أضف إلى","Ajouter à"],cmp:["Compare","قارن","Comparer"],hist:["History","السجل","Historique"],ai:["AI estimate, not verified data. Not medical advice.","تقدير بالذكاء الاصطناعي وليس بيانات موثقة، ولا يُعد نصيحة طبية.","Estimation IA, non vérifiée. Pas un avis médical."],veg:["🌱 Vegetarian","🌱 نباتي","🌱 Végétarien"],
+sport:["Sport","الرياضة","Sport"],calT:["Calorie checker","حاسب سعرات الوجبات","Calories d’un repas"],calph:["Type any meal","اكتب أي وجبة","Tapez un repas"],check:["Check","احسب","Voir"],full:["Full recipe","الوصفة الكاملة","Recette complète"],tdishes:["Traditional dishes","الأطباق التقليدية","Plats traditionnels"],meals:["Choose a meal","اختر الوجبة","Choisissez un repas"],
+m0:["Breakfast","فطور الصباح","Petit-déjeuner"],m1:["Lunch","الغداء","Déjeuner"],m2:["Dinner","العشاء","Dîner"],m3:["Dessert","حلويات","Dessert"],m4:["Snack","لمجة","En-cas"],
+off:["The AI did not answer. Here are built-in basic recipes.","لم يجب الذكاء الاصطناعي. إليك وصفات أساسية جاهزة.","L’IA n’a pas répondu. Voici des recettes de base intégrées."],
+fit:["Meals for athletes","وجبات الرياضيين","Repas pour sportifs"],
+f0:["⚡ Before training","⚡ قبل التمرين","⚡ Avant l’entraînement"],f1:["💪 After training","💪 بعد التمرين","💪 Après l’entraînement"],f2:["🍗 High protein","🍗 غنية بالبروتين","🍗 Riche en protéines"],f3:["🥗 Balanced meal","🥗 وجبة متوازنة","🥗 Repas équilibré"],
+kcal:["kcal","سعرة","kcal"],pro:["Protein","بروتين","Protéines"],carb:["Carbs","كربوهيدرات","Glucides"],fat:["Fat","دهون","Lipides"],
+est:["Estimates per serving, not medical advice.","قيم تقديرية للحصة الواحدة، وليست نصيحة طبية.","Estimations par portion, pas un avis médical."],
+today:["What shall we cook today?","ماذا نطبخ اليوم؟","On cuisine quoi aujourd’hui ?"],
+q0:["⏱ Ready in 20 min","⏱ جاهز في 20 دقيقة","⏱ Prêt en 20 min"],q1:["🧒 For the kids","🧒 للأطفال","🧒 Pour les enfants"],q2:["💰 Low budget","💰 اقتصادي","💰 Petit budget"],q3:["🥗 Waste nothing","🥗 بلا تبذير","🥗 Zéro gaspillage"],
+ask:["Ask your chef anything","اسأل الطبّاخ أي شيء","Posez une question au chef"],send:["Ask","اسأل","Demander"],
+shop:["🛒 Shopping list","🛒 قائمة التسوق","🛒 Liste de courses"],addshop:["🛒 Add to shopping list","🛒 أضف إلى قائمة التسوق","🛒 Ajouter aux courses"],
+globe:["World","العالم","Monde"],
+worldT:["World kitchen","مطبخ العالم","Cuisines du monde"],
+find:["Any dish from any country","أي طبق من أي بلد","N’importe quel plat du monde"],
+go2:["Get recipe","اعرض الوصفة","Voir la recette"],
+begin:["Start","ابدأ","Commencer"],
+simple:["Simplify with my ingredients","بسّطها بمكوناتي","Simplifier avec mes ingrédients"],
+adapted:["Adapted version","نسخة معدّلة","Version adaptée"],
+trad:["Traditional style (AI generated)","على الطريقة التقليدية (من إنشاء الذكاء الاصطناعي)","Style traditionnel (généré par IA)"],
+var:["Regional variations","الاختلافات حسب المناطق","Variantes régionales"],
+tech:["Technique","طريقة الطهي","Technique"],
+slogan:["Your ingredients. Your AI chef.","مكوناتك. طبّاخك الذكي.","Vos ingrédients. Votre chef IA."],
+scan:["📷 Photograph fridge or dish","📷 صوّر الثلاجة أو الطبق","📷 Photographier frigo ou plat"],
+type:["✏️ Type ingredients","✏️ اكتب المكونات","✏️ Saisir les ingrédients"],
+home:["Home","الرئيسية","Accueil"],rec:["Recipes","الوصفات","Recettes"],saved:["Saved","المحفوظة","Favoris"],kit:["My kitchen","مطبخي","Ma cuisine"],set:["Settings","الإعدادات","Réglages"],
+confirm:["Check your ingredients","تأكد من مكوناتك","Vérifiez vos ingrédients"],
+hint:["Edit or remove anything wrong. AI can make mistakes.","عدّل أو احذف أي خطأ. الذكاء الاصطناعي قد يخطئ.","Corrigez ou retirez les erreurs. L’IA peut se tromper."],
+name:["Ingredient","المكوّن","Ingrédient"],add:["Add","أضف","Ajouter"],qty:["Quantity","الكمية","Quantité"],
+high:["Likely","مرجّح","Probable"],medium:["Unsure","غير متأكد","Incertain"],low:["Guess, please check","تخمين، تأكد منه","Supposition, à vérifier"],
+gen:["Confirm and find recipes","أكّد واعرض الوصفات","Confirmer et trouver des recettes"],
+world:["Cuisine","المطبخ","Cuisine"],
+c0:["You can cook this now","يمكنك طبخها الآن","À cuisiner maintenant"],c1:["A few items to buy","تحتاج شراء القليل","Quelques courses à faire"],c2:["Discover something new","اكتشف جديدًا","À découvrir"],
+wait:["Your chef is thinking…","الطبّاخ يفكّر…","Le chef réfléchit…"],
+err:["The AI request failed. Please try again.","فشل طلب الذكاء الاصطناعي. حاول مجددًا.","La requête IA a échoué. Réessayez."],
+noai:["AI is not available in this view. Open the app in Claude while signed in.","الذكاء الاصطناعي غير متاح هنا. افتح التطبيق في Claude بعد تسجيل الدخول.","IA indisponible ici. Ouvrez l’application dans Claude en étant connecté."],
+nofood:["No food found. Try a clearer photo.","لم أجد طعامًا. جرّب صورة أوضح.","Aucun aliment trouvé. Essayez une photo plus nette."],
+empty:["Nothing here yet. Add your first ingredients or recipe.","لا شيء هنا بعد. أضف مكوناتك أو أول وصفة.","Rien pour l’instant. Ajoutez des ingrédients ou une recette."],
+prep:["Prep","التحضير","Préparation"],cook:["Cooking","الطهي","Cuisson"],min:["min","د","min"],serv:["Servings","الأشخاص","Portions"],
+missing:["missing","ناقص","manquant"],sub:["Substitute","البديل","Substitut"],allerg:["Allergens","مسببات الحساسية","Allergènes"],
+safe:["AI estimates. Always check labels for allergens.","تقديرات آلية. تحقق دائمًا من ملصقات الحساسية.","Estimations IA. Vérifiez toujours les étiquettes."],
+start:["Start cooking","ابدأ الطبخ","Cuisiner"],save:["♡ Save","♡ احفظ","♡ Enregistrer"],unsave:["♥ Saved","♥ محفوظة","♥ Enregistrée"],
+prev:["Previous","السابق","Précédent"],next:["Next","التالي","Suivant"],done:["Finish","إنهاء","Terminer"],read:["🔊 Read aloud","🔊 اقرأ بصوت","🔊 Lire"],timer:["⏱ Timer","⏱ المؤقّت","⏱ Minuteur"],
+exp:["Expiry date","تاريخ الانتهاء","Date de péremption"],soon:["Use soon","استعملها قريبًا","À consommer vite"],
+diet:["Diet (e.g. vegetarian)","النظام الغذائي (مثل: نباتي)","Régime (ex. végétarien)"],al:["My allergies","حساسيتي","Mes allergies"]};
+let S={lang:"en",items:[],recipes:[],fav:[],diet:"",al:"",cuisine:""},view="home",cur,step=0,serv=0,msg="",left=0,tick,sample,store,loaded=false,busy=false;
+const $=s=>document.querySelector(s),L=()=>["en","ar","fr"].indexOf(S.lang),t=k=>T[k][L()];
+const e=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+try{Object.assign(S,JSON.parse(localStorage.fridgely||"{}"))}catch{}
+const localTs=()=>{try{return JSON.parse(localStorage.fridgely||"{}").ts||0}catch{return 0}},startTs=localTs();let writing=Promise.resolve();
+function remember(l){S.history=[...l,...(S.history||S.recipes).filter(x=>!l.some(y=>y.title==x.title))].slice(0,40)}
+function persist(){S.ts=Date.now();try{localStorage.fridgely=JSON.stringify(S)}catch{}if(store&&loaded){const c=JSON.parse(JSON.stringify(S));writing=writing.then(()=>store.set(c)).catch(()=>{})}}
+const btn=(a,label,c="",v="")=>`<button class="${c}" data-a="${a}" data-v="${v}">${label}</button>`;
+const days=d=>d?Math.ceil((new Date(d)-new Date())/864e5):99;
+const dish=(r,i,src)=>`<button class="card dish" data-q="${e(r.title+" "+r.cuisine)}" data-m="${(+r.prep||0)+(+r.cook||0)}" data-a="open" data-v="${src}:${i}"><span class="em">${e(r.emoji)}</span><span><b>${e(r.title)}</b><br><small>${e(r.cuisine)}, ${(+r.prep||0)+(+r.cook||0)} ${t("min")}</small>${+r.kcal?`<br><span class="pill">🔥 ${Math.round(r.kcal)} ${t("kcal")}</span>`:""}</span></button>`;
+const miss=r=>r.ingredients.filter(x=>!x.have&&!x.staple).length;
+const W=[
+["🇩🇿 Algeria|الجزائر|Algérie","Couscous=كسكس,Rechta=رشتة,Chakhchoukha=شخشوخة,Trida=تريدة,Tlitli=تليتلي,Chorba=شربة,Harira=حريرة,Mhadjeb=محاجب,Bourek=بوراك,Dolma=دولمة,Tajine Zitoune=طاجين الزيتون,Makrout=مقروط"],
+["🇲🇦 Morocco|المغرب|Maroc","Chicken tagine=طاجين الدجاج,Pastilla=بسطيلة,Moroccan couscous=كسكس مغربي"],
+["🌙 Middle East|الشرق الأوسط|Moyen-Orient","Shawarma=شاورما,Falafel=فلافل,Maqluba=مقلوبة,Hummus=حمص"],
+["🇹🇷 Turkey|تركيا|Turquie","Börek=بورك,Köfte=كفتة,Mantı=مانتي"],
+["🇮🇹 Italy|إيطاليا|Italie","Pizza=بيتزا,Lasagna=لازانيا,Risotto=ريزوتو,Pasta al pomodoro=معكرونة بالطماطم"],
+["🇫🇷 France|فرنسا|France","Quiche=كيش,Ratatouille=راتاتوي,Crêpes=كريب"],
+["🇯🇵 Japan|اليابان|Japon","Sushi=سوشي,Ramen=رامن,Tempura=تمبورا"],
+["🇨🇳 China|الصين|Chine","Dumplings=زلابية صينية,Fried rice=أرز مقلي,Noodles=نودلز"],
+["🇮🇳 India|الهند|Inde","Biryani=برياني,Chicken curry=دجاج بالكاري,Naan=خبز نان"],
+["🇲🇽 Mexico|المكسيك|Mexique","Tacos=تاكوس,Burritos=بوريتو,Quesadillas=كيساديا"],
+["🇺🇸 USA|أمريكا|États-Unis","Burger=برغر,Pancakes=بان كيك,BBQ ribs=أضلاع مشوية"],
+["🌍 Africa|إفريقيا|Afrique","Thieboudienne=تيبوديان,Jollof rice=أرز جولوف,Doro wat=دورو وات"],
+["🌎 South America|أمريكا الجنوبية|Amérique du Sud","Ceviche=سيفيتشي,Feijoada=فيجوادا,Empanadas=إمبانادا"],
+["🌏 Oceania|أوقيانوسيا|Océanie","Pavlova=بافلوفا,Meat pie=فطيرة اللحم"]];
+const V={
+globe(){return `<h2>${t("worldT")}</h2><div class="row"><input class="g" id="q" maxlength="80" placeholder="${t("find")}">${btn("search",t("go2"),"p")}</div>${W.map(([n,d],i)=>`<details class="card" ${i?"":"open"}><summary><b>${n.split("|")[0].split(" ")[0]} ${n.replace(/^\S+ /,"").split("|")[L()]}</b></summary><div class="row chips" style="margin-top:10px">${d.split(",").map(x=>{const[a,b]=x.split("=");return btn("make",L()==1?b:a,"",a)}).join("")}</div></details>`).join("")}`},
+confirm(){return `<h2>${t("confirm")}</h2><p class="s">${t("hint")}</p>${S.advice?`<div class="card">👩‍🍳 ${e(S.advice)}</div>`:""}${itemList(false)}<label>${t("world")} <select data-f="cuisine">${["","Algerian","Italian","French","Mediterranean","Asian","American","Middle Eastern"].map(c=>`<option value="${c}" ${S.cuisine==c?"selected":""}>${c||"🌍"}</option>`).join("")}</select></label>${btn("gen",t("gen"),"p w")}`},
+recipes(){if(!S.recipes.length)return `<p class="card">${t("empty")}</p>`;return `<h2>${t("rec")}</h2>`+[0,1,2].map(g=>{const l=S.recipes.map((r,i)=>{const m=miss(r);return (m==0?0:m<=3?1:2)==g?dish(r,i,"recipes"):""}).join("");return l?`<h3>${t("c"+g)}</h3>${l}`:""}).join("")},
+chef(){const s=cur.steps[step],last=step==cur.steps.length-1;return `<div class="row">${btn("go","✕","","detail")}<progress class="g" max="${cur.steps.length}" value="${step+1}"></progress>${step+1}/${cur.steps.length}</div><div class="card step">${e(s.text)}</div>${btn("read",t("read"),"w")}${+s.minutes?btn("timer",`${t("timer")} <span id="clock">${clock(left||s.minutes*60)}</span>`,"w"):""}<div class="row">${btn("step",t("prev"),"g",-1)}${last?btn("go",t("done"),"p g","detail"):btn("step",t("next"),"p g",1)}</div>`},
+saved(){return `<h2>${t("saved")}</h2>${S.fav.map((r,i)=>dish(r,i,"fav")).join("")||`<p class="card">${t("empty")}</p>`}`},
+kit(){return `<h2>${t("kit")}</h2>${itemList(true)}<h3>${t("shop")}</h3>${(S.shop||[]).map((x,i)=>`<div class="card row"><span class="g">${e(x)}</span>${btn("bought","✓","p",i)}</div>`).join("")||`<p class="s">${t("empty")}</p>`}`},
+set(){return `<h2>${t("set")}</h2><label>${t("diet")}<input class="w" data-f="diet" value="${e(S.diet)}"></label><label>${t("al")}<input class="w" data-f="al" value="${e(S.al)}"></label>`}};
+function itemList(dates){return grouped((x,i)=>`<div class="card"><div class="row"><input class="g" data-i="${i}" data-k="name" value="${e(x.name)}" aria-label="${t("name")}"><input style="width:90px" data-i="${i}" data-k="qty" value="${e(x.qty)}" placeholder="${t("qty")}">${btn("del","✕","",i)}</div>${x.conf?`<small class="${x.conf=="high"?"":"warn"}">${T[x.conf]?t(x.conf):t("low")}</small>`:""}${dates?`<label class="row">${t("exp")} <input type="date" data-i="${i}" data-k="exp" value="${e(x.exp)}"></label>`:""}</div>`)+`<div class="row"><input class="g" id="new" placeholder="${t("name")}">${btn("add",t("add"),"p")}</div><br>`}
+const clock=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+V.home=()=>{const soon=S.items.filter(x=>days(x.exp)<=3),tile=(v,i,k)=>btn("go",`<span>${i}</span>${t(k)}`,"",v);return `<div class="fridge"><h1>${t("slogan")}</h1><label class="file w">${t("scan")}<input type="file" accept="image/*" capture="environment" id="photo"></label><label class="file w">${t("gal")}<input type="file" accept="image/*" id="photo2"></label>${btn("go",t("type"),"w file","confirm")}</div>${soon.length?`<div class="card warn">${t("soon")}: ${soon.map(x=>e(x.name)).join(", ")}</div>`:""}<div class="tiles" style="margin-top:12px">${tile("globe","🥘","tdishes")}${tile("sport","💪","calT")}${tile("kit","🧺","kit")}${tile("saved","❤️","saved")}</div><h3>${t("meals")}</h3><div class="scroll">${["🥐","🍲","🍽️","🍰","🍎"].map((i,k)=>btn("meal",i+" "+t("m"+k),"",k)).join("")}</div><h3>${t("today")}</h3><div class="scroll">${[0,1,2,3].map(i=>btn("quick",t("q"+i),"",i)).join("")}</div><h3>${t("ask")}</h3><div class="row"><input class="g" id="ask" maxlength="300">${btn("ask",t("send"),"p")}</div>${answer?`<div class="card" style="white-space:pre-wrap">${e(answer)}</div>`:""}`};
+let dtab=0,stab=0,food,grams=100,pin;
+const K=["kcal","protein","carbs","fat","fiber"],KT=["kcal","pro","carb","fat","fib"];
+const today=()=>new Date().toLocaleDateString("en-CA"),tabs=(a,cur,keys)=>`<div class="tabs">${keys.map((k,i)=>btn(a,t(k),cur==i?"on":"",i)).join("")}</div>`;
+const panel=o=>`<div class="card">${K.map((k,i)=>o[k]==null?"":`<div class="line"><span>${t(KT[i])}</span><b>${Math.round(o[k]*10)/10}${i?" g":""}</b></div>`).join("")}</div>`;
+const scaled=(f,g)=>Object.fromEntries(K.map(k=>[k,(+f[k]||0)*g/100]));
+const sum=l=>Object.fromEntries(K.map(k=>[k,l.reduce((n,x)=>n+(+x[k]||0),0)]));
+V.sport=()=>{const log=S.log||[],day=log.filter(x=>x.d==today());let body;
+if(stab==0)body=`<div class="row"><input class="g" id="cal" maxlength="80" placeholder="${t("calph")}">${btn("cal",t("check"),"p")}</div><div class="scroll" style="margin-top:10px">${"Couscous|كسكس,Rechta|رشتة,Chakhchoukha|شخشوخة,Sushi|سوشي,Pizza|بيتزا,Pasta|معكرونة,Chicken|دجاج,Rice|أرز".split(",").map(x=>{const n=x.split("|")[L()==1?1:0];return btn("cal",n,"",n)}).join("")}</div>${food?`<h3>${e(food.name)}</h3><label>${t("gr")}<input class="w" id="grams" type="number" min="1" max="2000" value="${grams}"></label>${panel(scaled(food,grams))}<p class="s">${t(food.label?"lab":"ai")}</p><b>${t("addto")}</b><div class="quick">${[0,1,2,4].map(m=>btn("log",t("m"+m),"p",m)).join("")}</div>${btn("pin",t("cmp"),"w")}${pin&&pin.name!=food.name?`<div class="card"><div class="line"><b>100 g</b><b>${e(pin.name)}</b><b>${e(food.name)}</b></div>${K.map((k,i)=>`<div class="line"><span>${t(KT[i])}</span><span>${+pin[k]||0}</span><span>${+food[k]||0}</span></div>`).join("")}</div>`:""}`:""}`;
+else if(stab==1){const past=[...new Set(log.map(x=>x.d))].filter(d=>d!=today()).sort().reverse().slice(0,7);body=panel(sum(day))+[0,1,2,4].map(m=>`<h3>${t("m"+m)}</h3>${log.map((x,i)=>x.d==today()&&x.m==m?`<div class="card row"><span class="g"><b>${e(x.name)}</b><br><small>${+x.g} g, ${Math.round(x.kcal)} ${t("kcal")}</small></span>${btn("unlog","✕","",i)}</div>`:"").join("")||`<p class="s">—</p>`}`).join("")+(past.length?`<h3>${t("hist")}</h3><div class="card">${past.map(d=>`<div class="line"><span>${d}</span><b>${Math.round(sum(log.filter(x=>x.d==d)).kcal)} ${t("kcal")}</b></div>`).join("")}</div>`:"")}
+else body=`<div class="quick">${[0,1,2,3].map(i=>btn("fit",t("f"+i),"card",i)).join("")}${btn("idea",t("veg"),"card")}</div>`;
+if(stab==0)body+=labelBox();
+return `<h2>${t("calT")}</h2>${tabs("stab",stab,["s0","s1","s2"])}${body}`};
+async function lookup(q){if(!q)return;const r=await ai(`Estimate nutrition PER 100 g of "${q.replace(/"/g,"")}" as usually prepared. Name in ${langName()}. serving = typical portion in grams. If not a food, return {}. JSON only: {"name":"","serving":0,"kcal":0,"protein":0,"carbs":0,"fat":0,"fiber":0}`);if(r?.name){food=r;grams=Math.round(+r.serving)||100;go("sport")}else if(r){msg="err";render()}}
+V.detail=()=>{const r=cur,f=serv/(r.servings||1),is=S.fav.some(x=>x.title==r.title);const body=[
+()=>`<div class="row">${t("serv")} ${btn("serv","−","",-1)}<b>${serv}</b>${btn("serv","+","",1)}</div><p class="s">${t("althint")}</p><div class="card">${r.ingredients.map((x,i)=>`<div class="line"><span>${e(x.name)}${x.have?" ✓":""}${x.sub&&!/^[-—–\s]*$|none|n\/a|لا يوجد|aucun/i.test(x.sub)?`<br><small>${t("opt")}: ${e(x.sub)}</small>`:""}${x.alts?`<br><small>${t("opt")}: ${e(x.alts)}</small>`:""}</span><b>${qtyText(x,f)}</b>${btn("alt","↔","",i)}</div>`).join("")}</div>${miss(r)?btn("addshop",t("addshop"),"w"):""}${btn("simple",t("simple"),"w")}`,
+()=>`${r.steps.map((s,i)=>`<div class="card"><b>${i+1}.</b> ${e(s.text)}</div>`).join("")}${r.technique?`<p><b>${t("tech")}:</b> ${e(r.technique)}</p>`:""}${r.variations?`<p><b>${t("var")}:</b> ${e(r.variations)}</p>`:""}`,
+()=>`${+r.kcal?panel(r)+`<p class="s">${t("ai")}</p>`:`<p class="card">—</p>`}<p class="warn">${t("allerg")}: ${e([].concat(r.allergens||[]).join(", ")||"?")}<br><small>${t("safe")}</small></p>`][dtab]();
+return `<h2>${e(r.title)}</h2><p><b>${t(r.adapted?"adapted":"trad")}</b> <small>${e(r.note)}</small></p><p class="s">${e(r.cuisine)} ${e(r.difficulty)}<br>${t("prep")} ${+r.prep} ${t("min")}, ${t("cook")} ${+r.cook} ${t("min")}</p>${btn("chef",t("start"),"p w")}${btn("fav",t(is?"unsave":"save"),"w")}${tabs("tab",dtab,["ti","tm","tn"])}${body}`};
+const latest=V.recipes;V.recipes=()=>{const old=(S.history||[]).map((x,i)=>S.recipes.some(y=>y.title==x.title)?"":dish(x,i,"history")).join("");return `<div class="row"><input class="g" id="fq" placeholder="${t("s0")}"><select id="ft">${[0,20,40,60].map(m=>`<option value="${m}">${m?"≤ "+m+" "+t("min"):"⏱"}</option>`).join("")}</select></div>`+latest()+(old?`<h3>${t("hist")}</h3>${old}`:"")};
+const C=[["🥬 Vegetables|خضر|Légumes","tomat,potato,onion,carrot,pepper,garlic,lettuce,zucchini,spinach,cucumber,طماطم,بطاط,بصل,جزر,فلفل,ثوم,خس,كوسة,سبانخ,خيار,pomme de terre,oignon,carotte,poivron,courgette,salade"],["🍎 Fruits|فواكه|Fruits","apple,banana,orange,lemon,strawberr,grape,تفاح,موز,برتقال,ليمون,فراولة,عنب,pomme,banane,citron,fraise,raisin"],["🍗 Meat, fish, eggs|لحوم وسمك وبيض|Viandes, poissons, œufs","chicken,meat,beef,lamb,fish,tuna,egg,دجاج,لحم,سمك,تونة,بيض,poulet,viande,poisson,thon,œuf,oeuf"],["🥛 Dairy|ألبان|Laitiers","milk,cheese,yogurt,butter,cream,حليب,جبن,ياغورت,زبدة,قشطة,lait,fromage,yaourt,beurre,crème"],["🌾 Pantry|مؤونة|Épicerie","rice,pasta,flour,oil,sugar,salt,bread,couscous,lentil,chickpea,semolina,أرز,معكرونة,دقيق,زيت,سكر,ملح,خبز,كسكس,عدس,حمص,سميد,riz,pâtes,farine,huile,sucre,sel,pain,semoule,lentille"],["Other|أخرى|Autres",""]];
+const catOf=n=>{const q=n.toLowerCase();let best=5,len=0;C.forEach(([,w],i)=>w&&w.split(",").forEach(k=>{if(k.length>len&&q.includes(k)){best=i;len=k.length}}));return best};
+const grouped=f=>C.map(([n],c)=>{const l=S.items.map((x,i)=>catOf(x.name)==c?f(x,i):"").join("");return l?`<h3>${n.split("|")[L()]}</h3>${l}`:""}).join("");
+const labelBox=()=>`${(S.foods||[]).length?`<div class="scroll">${S.foods.map((f,i)=>btn("myfood",e(f.name),"",i)).join("")}</div>`:""}<details class="card"><summary><b>${t("mine")}</b></summary><input class="w" id="ln" placeholder="${t("name")}">${["kcal","pro","carb","fat","fib"].map((k,i)=>`<label class="line">${t(k)}<input id="l${i}" type="number" min="0" step="0.1" style="width:110px"></label>`).join("")}${btn("label",t("add"),"p w")}</details>`;
+let actx;function beep(){try{[0,.4,.8].forEach(d=>{const o=actx.createOscillator();o.frequency.value=880;o.connect(actx.destination);o.start(actx.currentTime+d);o.stop(actx.currentTime+d+.25)})}catch{}}
+function filter(){const q=($("#fq")?.value||"").toLowerCase(),m=+$("#ft")?.value;document.querySelectorAll(".dish").forEach(el=>el.hidden=!el.dataset.q.toLowerCase().includes(q)||(m>0&&+el.dataset.m>m))}
+document.addEventListener("input",ev=>{if(ev.target.id=="fq"||ev.target.id=="ft")filter()});
+const UNIT={tbsp:["tbsp","ملعقة كبيرة","c. à soupe"],tsp:["tsp","ملعقة صغيرة","c. à café"],cup:["cup","كوب","tasse"]};
+function fmtQ(q){q=Math.max(q,.25);if(q>=100)return Math.round(q/5)*5;if(q>=10)return Math.round(q);const n=Math.round(q*4)/4,w=Math.floor(n),fr={0:"",.25:"¼",.5:"½",.75:"¾"}[n-w];return(w||!fr?w:"")+fr}
+const qtyText=(x,f)=>`${fmtQ(x.qty*f)} ${e(UNIT[x.unit]?.[L()]||x.unit)}`.trim();
+function clean(r){if(!r||!Array.isArray(r.ingredients)||!Array.isArray(r.steps)||!r.title)return null;const ing=[];for(const x of r.ingredients){let qty=+x.qty,unit=String(x.unit||"").trim(),g=+x.grams;if(!x.name)return null;if(!(qty>0)){if(g>0){qty=g;unit="g"}else return null}ing.push({...x,name:String(x.name),qty,unit,grams:g>0?g:0,sub:String(x.sub||"").slice(0,120)})}if(ing.length<3||r.steps.length<2||!r.steps.every(s=>s&&s.text))return null;return{...r,ingredients:ing}}
+async function alts(i){const x=cur.ingredients[i],r=await ai(`The cook asks for optional alternatives to "${x.name}" in the dish "${cur.title}". Reply in ${langName()}. Give up to 3 realistic alternatives and say how each changes flavor or texture; if none is suitable, say so honestly. JSON only: {"alts":""}`);if(r?.alts){x.alts=String(r.alts).slice(0,400);persist();render()}}
+const CHIPS=["How do I steam couscous perfectly?|كيف أحضّر كسكس مفتولًا ببخار مثالي؟|Comment réussir un couscous à la vapeur ?","My dough is sticky and does not rise. Why?|عجينتي لزجة ولا تختمر، ما السبب؟|Ma pâte colle et ne lève pas, pourquoi ?","How much protein is in 150 g of chicken breast?|كم بروتين في 150 غ من صدر الدجاج؟|Combien de protéines dans 150 g de blanc de poulet ?","What can I cook with eggs and potatoes?|ماذا أطبخ بالبيض والبطاطا؟|Que cuisiner avec des œufs et des pommes de terre ?"];
+let chatId,chatList=0,thinking=false,ctl2,draft="";
+function curChat(){S.chats||=[];let c=S.chats.find(x=>x.id==chatId);if(!c){c={id:Date.now(),title:"",msgs:[]};S.chats.unshift(c);chatId=c.id}return c}
+function md(s){let o="",ul=0,ol=0,tb=[],m;const fx=x=>e(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+const cl=()=>{if(ul){o+="</ul>";ul=0}if(ol){o+="</ol>";ol=0}if(tb.length){const rw=tb.filter(l=>!/^[\s|:-]+$/.test(l)).map(l=>l.trim().replace(/^\||\|$/g,"").split("|"));o+=`<div style="overflow-x:auto"><table>${rw.map((c,i)=>`<tr>${c.map(x=>`<t${i?"d":"h"}>${fx(x.trim())}</t${i?"d":"h"}>`).join("")}</tr>`).join("")}</table></div>`;tb=[]}};
+for(const l of String(s).split("\n")){if(/^\s*\|.*\|\s*$/.test(l)){if(ul||ol)cl();tb.push(l);continue}if(tb.length)cl();
+if(m=l.match(/^#{1,4}\s+(.*)/)){cl();o+=`<h3>${fx(m[1])}</h3>`}else if(m=l.match(/^\s*[-*•]\s+(.*)/)){if(!ul){cl();o+="<ul>";ul=1}o+=`<li>${fx(m[1])}</li>`}else if(m=l.match(/^\s*\d+[.)]\s+(.*)/)){if(!ol){cl();o+="<ol>";ol=1}o+=`<li>${fx(m[1])}</li>`}else if(l.trim()){cl();o+=`<p>${fx(l)}</p>`}}cl();return o}
+V.chat=()=>{const c=S.chats?.find(x=>x.id==chatId)||(chatId===undefined&&S.chats?.[0]);if(c&&chatId===undefined)chatId=c.id;
+const top=`<h2>${t("chat")}</h2><div class="row">${btn("cnew",t("newc"),"p")}${btn("chist",t("hist"),"")}</div>`;
+if(chatList)return top+((S.chats||[]).map((x,i)=>`<div class="card row">${btn("copen",e(x.title||"…"),"g",i)}${btn("cdel","✕","",i)}</div>`).join("")||`<p class="card">${t("empty")}</p>`);
+return top+((c?.msgs||[]).map(m=>m.r=="u"?`<div class="bub bu">${e(m.t)}</div>`:`<div class="bub ba">${md(m.t)}</div>`).join("")||`<div class="quick" style="margin-top:12px">${CHIPS.map((x,i)=>btn("chip",x.split("|")[L()],"card",i)).join("")}</div>`)+(thinking?`<div class="bub ba"><div class="spin" style="margin:6px auto"></div>${t("wait")} ${btn("ccancel","✕","")}</div>`:"")+`<div class="row cin"><textarea id="cin" rows="2" class="g" maxlength="1500" placeholder="${t("ask")}">${e(draft)}</textarea>${btn("csend",t("send"),"p")}</div>`};
+async function send(q){await ready;if(!sample){msg="noai";return render()}const c=curChat(),hist=c.msgs.slice(-8).map(m=>(m.r=="u"?"User: ":"Chef: ")+m.t.slice(0,1500)).join("\n");
+c.msgs.push({r:"u",t:q});draft="";msg="";code="";thinking=true;ctl2=new AbortController();render();
+try{const a=await sample(`You are FRIDGELY Chef, a specialist in cooking and nutrition for every cuisine (Algerian, Arab, Asian, European, world). Reply in ${langName()}. Give detailed, practical answers: ingredient quantities with household units, temperatures, prep and cooking times, order of steps, signs that the food is ready, common mistakes and how to avoid them, and professional tips. Use markdown: ## headings, numbered steps and tables when useful. Separate reliable facts from estimates; nutrition numbers are estimates unless the user gives a label. Never invent facts. If the question is unclear or lacks key details (which dough, what exactly went wrong), ask one or two clarifying questions instead of guessing. Stay on cooking and nutrition and give no medical advice. Offer alternatives to ingredients only when asked. User allergies: ${S.al||"none"}. Diet: ${S.diet||"none"}. Ingredients on hand: ${S.items.map(x=>x.name).join(", ")||"unknown"}.\n\nConversation so far:\n${hist||"(new conversation)"}\n\nUser: ${q}`,{modelTier:"default",cache:false,signal:ctl2.signal});
+if(!a?.text)throw{code:"empty"};c.msgs.push({r:"a",t:String(a.text)});c.title||=q.slice(0,40);S.chats=[c,...S.chats.filter(x=>x!=c)]}
+catch(x){c.msgs.pop();if(ctl2.signal.aborted)draft=q;else{msg="err";code=x?.code||"unknown";draft=q}}
+if(!c.msgs.length)S.chats=S.chats.filter(x=>x!=c);thinking=false;S.chats.forEach(k=>k.msgs=k.msgs.slice(-14));while(JSON.stringify(S.chats).length>90000&&S.chats.length>1)S.chats.pop();persist();render()}
+const render0=render;render=()=>{render0();if(view=="chat"){const l=$("#app .cin");l&&l.scrollIntoView({block:"end"})}if(view=="recipes")filter()};
+const ICON={chat:"M4 5h16v11H9l-5 4z",home:"M3 11l9-8 9 8M5 10v10h14V10",recipes:"M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-3 2-4 6-3 10h3",globe:"M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",sport:"M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12",kit:"M6 3h12v18H6zM6 10h12M9 6v2M9 13v3"};
+const langs=()=>`<select id="lang" aria-label="Language">${[["en","English"],["ar","العربية"],["fr","Français"]].map(([c,n])=>`<option value="${c}" ${S.lang==c?"selected":""}>${n}</option>`).join("")}</select>`;
+function render(){document.documentElement.lang=S.lang;document.documentElement.dir=S.lang=="ar"?"rtl":"ltr";
+if(!started){const F=[["🍅","Tomatoes|طماطم|Tomates","top:7%;left:7%"],["🥕","Carrots|جزر|Carottes","top:6%;right:8%"],["🥔","Potatoes|بطاطا|Patates","top:20%;left:3%"],["🧄","Garlic|ثوم|Ail","top:19%;right:4%"],["🧅","Onions|بصل|Oignons","bottom:19%;left:5%"],["🥛","Milk|حليب|Lait","bottom:20%;right:6%"],["🫑","Peppers|فلفل|Poivrons","bottom:5%;left:12%"],["🥚","Eggs|بيض|Œufs","bottom:6%;right:14%"]];
+$("#app").innerHTML=`<div class="welcome">${F.filter((x,k)=>k!=3&&k!=4).map(([i,n,p])=>`<i style="${p}"><span>${i}</span>${n.split("|")[L()]}</i>`).join("")}<div><div style="font-size:56px">👩‍🍳</div><h1 dir="ltr">FRIDGE<b>LY</b></h1><p>${t("slogan")}</p>${langs()}<br>${btn("begin",t("begin"),"p w")}</div></div>`;return}
+$("#app").innerHTML=`<header><span class="logo">🌿 FRIDGELY</span><span>${langs()} ${btn("go","⚙️","","set")}</span></header>${msg?`<p class="card warn">${t(msg)}${code&&(msg=="err"||msg=="off")?` <small dir="ltr">(${e(code)})</small>`:""}</p>`:""}${busy?`${shot?`<div class="shot"><img src="${shot}" alt=""></div>`:""}<div class="magic" dir="ltr">🍅 🥕 🥚 → 🍲</div><div class="spin" style="margin-top:20px"></div><p style="text-align:center">${t("wait")} <b id="secs">${secs}</b>s</p>${btn("cancel","✕","w")}`:V[view]()}<nav>${[["home"],["chat"],["recipes","rec"],["globe"],["sport"],["kit"]].map(([v,k])=>btn("go",`<svg viewBox="0 0 24 24"><path d="${ICON[v]}"/></svg>`+t(k||v),view==v?"on":"",v)).join("")}</nav>`}
+function go(v){if(v=="detail"&&view!="chef")dtab=0;view=v;msg="";document.body.dataset.v=v;render();scrollTo(0,0);$("#app").animate?.([{opacity:0},{opacity:1}],300)}
+function begin(){ctl=new AbortController();busy=true;msg="";secs=0;clearInterval(clk);clk=setInterval(()=>{secs++;const el=$("#secs");if(el)el.textContent=secs},1000);render();return ctl.signal}
+function end(){busy=false;shot="";clearInterval(clk);render()}
+async function ai(prompt,opts){code="";await ready;if(!sample){msg="noai";shot="";render();return}const signal=begin();try{for(const modelTier of opts?.images?["default"]:["quick","default"]){try{return await sample.json(prompt,{...opts,modelTier,signal})}catch(x){if(signal.aborted)return;code=x?.code||"unknown";msg="err";if(code=="rate_limited"||code=="not_granted")return}}}finally{if(code&&code!="rate_limited"&&code!="not_granted"&&msg!="err")code="";end()}}
+const addItems=s=>String(s||"").split(/[,،;\n+]+|\s+(?:و|and|et)\s+/).map(x=>x.trim()).filter(Boolean).forEach(n=>S.items.push({name:n.slice(0,60),qty:""}));
+const B=[
+{emoji:"🍲",prep:15,cook:30,all:"",title:["Potato, tomato and pepper stew","مرق البطاطا والطماطم والفلفل","Ragoût pommes de terre, tomates, poivrons"],
+ing:[[500,"g","Potatoes|بطاطا|Pommes de terre"],[3,"","Tomatoes|طماطم|Tomates"],[2,"","Peppers|فلفل|Poivrons"],[1,"","Onion|بصل|Oignon"],[2,"tbsp","Oil|زيت|Huile"],[1,"tsp","Salt|ملح|Sel"],[0.5,"tsp","Black pepper|فلفل أسود|Poivre noir"]],
+st:["Fry the chopped onion in oil.|حمّر البصل المقطع في الزيت.|Faites revenir l’oignon dans l’huile.","Add tomatoes and peppers, salt, cook 10 minutes.|أضف الطماطم والفلفل والملح واطه 10 دقائق.|Ajoutez tomates, poivrons, sel, 10 minutes.","Add potatoes and a glass of water, cover 20 minutes until tender.|أضف البطاطا وكأس ماء وغطّ 20 دقيقة حتى تنضج.|Ajoutez pommes de terre et un verre d’eau, couvrez 20 minutes."]},
+{emoji:"🍳",prep:5,cook:10,all:"Eggs|البيض|Œufs",title:["Vegetable omelette","عجة بالخضر","Omelette aux légumes"],
+ing:[[4,"","Eggs|بيض|Œufs"],[1,"","Tomato|طماطم|Tomate"],[1,"","Pepper|فلفل|Poivron"],[1,"tbsp","Oil|زيت|Huile"],[0.5,"tsp","Salt|ملح|Sel"]],
+st:["Cook the chopped vegetables in oil for 5 minutes.|اطه الخضر المقطعة في الزيت 5 دقائق.|Cuisez les légumes 5 minutes dans l’huile.","Pour in beaten salted eggs, cook until fully set.|اسكب البيض المخفوق المملح واطه حتى يتماسك تمامًا.|Versez les œufs battus salés, cuisez jusqu’à prise complète."]},
+{key:"Couscous",emoji:"🥘",prep:20,cook:60,all:"Gluten|الغلوتين|Gluten",title:["Basic vegetable couscous","كسكس بالخضر (طريقة مبسطة)","Couscous simple aux légumes"],
+ing:[[500,"g","Couscous|كسكس|Couscous"],[2,"","Carrots|جزر|Carottes"],[2,"","Zucchini|كوسة|Courgettes"],[1,"","Onion|بصل|Oignon"],[200,"g","Cooked chickpeas|حمص مطبوخ|Pois chiches cuits"],[2,"","Tomatoes|طماطم|Tomates"],[3,"tbsp","Oil|زيت|Huile"],[1,"tsp","Salt|ملح|Sel"],[1,"tsp","Spices (ras el hanout)|توابل (راس الحانوت)|Épices (ras el hanout)"]],
+st:["Fry onion and tomato with oil, salt and spices.|حمّر البصل والطماطم مع الزيت والملح والتوابل.|Faites revenir oignon et tomates avec huile, sel, épices.","Add carrots and 1.5 L water, simmer 30 minutes.|أضف الجزر و1.5 لتر ماء واتركه 30 دقيقة.|Ajoutez carottes et 1,5 L d’eau, 30 minutes.","Add zucchini and chickpeas for 15 minutes.|أضف الكوسة والحمص 15 دقيقة.|Ajoutez courgettes et pois chiches, 15 minutes.","Moisten and oil the couscous, steam it 2 or 3 times, fluffing between.|رشّ الكسكس بالماء والزيت وفوّره مرتين أو ثلاثًا مع تفكيكه.|Humectez et huilez le couscous, cuisez-le 2 à 3 fois à la vapeur en l’égrenant."]}];
+function offline(key){if(S.al||S.diet)return;const l=L(),p=s=>s.split("|")[l],have=n=>S.items.some(x=>n.split("|").some(w=>x.name.toLowerCase().includes(w.toLowerCase().replace(/s$/,""))));
+const list=B.filter(b=>!key||b.key==key).map(b=>({title:b.title[l],emoji:b.emoji,cuisine:"FRIDGELY",difficulty:"",prep:b.prep,cook:b.cook,servings:4,adapted:true,note:"",allergens:b.all?[p(b.all)]:["—"],ingredients:b.ing.map(([qty,unit,n])=>({qty,unit,name:p(n),have:have(n),sub:"",staple:/Salt|Oil|Pepper|Spice/.test(n)})),steps:b.st.map(s=>({text:p(s),minutes:0}))}));
+if(!list.length)return;remember(list);S.recipes=list;persist();if(key){cur=list[0];serv=4;go("detail")}else go("recipes");msg="off";render()}
+const langName=()=>["English","Arabic","French"][L()];
+async function scan(file){let blob=file;try{const b=await createImageBitmap(file),k=Math.min(1,1280/Math.max(b.width,b.height)),c=document.createElement("canvas");c.width=b.width*k;c.height=b.height*k;c.getContext("2d").drawImage(b,0,0,c.width,c.height);shot=c.toDataURL("image/jpeg",.6);blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.85))}catch{}
+const r=await ai(`Identify the food ingredients visible in this photo. List only items you can clearly see; never guess hidden items or brands; use conf "low" when unsure. If it is a prepared dish, list likely ingredients with confidence "low" or "medium". Never guess expiry dates. Estimate qty only if visually reasonable, else "". Write names in ${langName()}. In advice, give in 2 short sentences your friendly opinion of what is visible and 2 meal ideas. Do not judge freshness or safety. Reply with JSON only: {"advice":"","items":[{"name":"","qty":"","conf":"high|medium|low"}]}`,{images:[blob]});
+if(!r)return;if(!r.items?.length){msg="nofood";return render()}
+const have=new Set(S.items.map(x=>x.name.toLowerCase()));S.items.push(...r.items.filter(x=>x.name&&!have.has(String(x.name).toLowerCase())).map(x=>({name:String(x.name),qty:String(x.qty||""),conf:x.conf})));S.advice=String(r.advice||"");persist();go("confirm")}
+let ready,code="",answer="",started=false,ctl,shot="",secs=0,clk;
+async function ask(q){await ready;if(!sample){msg="noai";return render()}const signal=begin();try{answer=(await sample(`You are a warm, practical home chef. Answer in ${langName()}, simply and briefly, plain text. Only cooking topics. Available: ${S.items.map(x=>x.name).join(", ")||"unknown"}. Allergies: ${S.al||"none"}. Question: ${q}`,{cache:false,modelTier:"quick",signal})).text}catch{if(!signal.aborted)msg="err"}end()}
+const COMPLETE="COMPLETENESS RULES: the recipe must be complete and cookable as written. Include every essential ingredient even if the user did not list it (oil, salt, pepper, water, spices, herbs, stock) with a realistic quantity for the servings. Every ingredient needs qty>0, a household unit in the app language (piece, medium potato, cup, tbsp, tsp, glass, clove, bunch) and grams (realistic internal weight). Convert weights to household measures when natural (200 g potatoes = 2 medium potatoes); keep g or ml only where natural (meat, semolina, flour). have=true only if the ingredient is in the user's list; staple=true for salt, pepper, water, cooking oil and common dry spices. Do not suggest substitutes: leave sub empty. Never write missing or not available. Use proven proportions and steps that mention every ingredient. ";
+const RULES=COMPLETE+"Be concise: at most 8 short steps, and one sentence each for note, technique and variations. Use short simple sentences a busy home cook can follow. Use realistic quantities and name cooking techniques. Never invent a traditional dish. Set adapted=true if it is simplified, substituted or you are unsure it is traditional, and explain in note. Describe real regional variations only if you know them.";
+const SCHEMA='{"title":"","emoji":"","cuisine":"country and cuisine","difficulty":"","prep":0,"cook":0,"servings":2,"kcal":0,"protein":0,"carbs":0,"fat":0,"allergens":[""],"adapted":false,"note":"","technique":"","variations":"","ingredients":[{"name":"","qty":0,"unit":"","grams":0,"have":true,"staple":false,"sub":""}],"steps":[{"text":"","minutes":0}]}';
+async function recipes(prompt,many){for(let k=0;k<2;k++){const r=await ai(k?prompt+" Your previous answer was rejected: every ingredient needs qty>0 and a unit, include all essential ingredients (oil, salt, spices), at least 3 ingredients and 2 steps.":prompt,{cache:false});if(!r)return;const l=(many?r.recipes:[r]).map(clean).filter(Boolean);if(l.length)return l}msg="err";code="incomplete";render()}
+async function make(name,simple){const key=[name,S.lang,S.al,S.diet,S.items.map(x=>x.name)].join(),old=!simple&&[...S.recipes,...(S.history||[])].find(x=>x.key==key);if(old){cur=old;serv=+old.servings||2;return go("detail")}
+const l=await recipes(`Write a complete recipe in ${langName()} for the dish named "${name}". ${simple?"Make a simplified version using the available ingredients as much as possible; adapted must be true.":"Give the traditional home version."} If this is not a real dish, return {}. Available ingredients: ${S.items.map(x=>x.name).join("; ")||"none"}. Diet: ${S.diet||"none"}. Allergies (never use): ${S.al||"none"}. ${RULES} JSON only: ${SCHEMA}`,false),r=l?.[0];
+if(r){if(!simple)r.key=key;remember([r]);S.recipes=[r,...S.recipes.filter(x=>x.title!=r.title)].slice(0,20);cur=r;serv=+r.servings||2;persist();go("detail")}else if(msg&&name=="Couscous")offline(name)}
+async function generate(wish=""){if(!wish&&!S.items.length){msg="empty";return render()}
+const l=await recipes(`Create 3 complete recipes in ${langName()}. User ingredients: ${S.items.map(x=>x.name+" "+(x.qty||"")).join("; ")||"none"}. Diet: ${S.diet||"none"}. Allergies (never use these): ${S.al||"none"}. Cuisine: ${S.cuisine||"varied"}. Special request: ${wish||"none"}. Make some cookable mostly with these, some needing 1-3 extra items, and one for discovery. Nutrition is an estimate per serving. ${RULES} JSON only: {"recipes":[${SCHEMA}]}`,true);
+if(l){remember(l);S.recipes=l;persist();go("recipes")}else if(msg&&!wish)offline()}
+const stop=()=>{clearInterval(tick);tick=0;left=0;try{speechSynthesis.cancel()}catch{}};
+document.onclick=ev=>{const b=ev.target.closest("[data-a]");if(!b)return;const{a,v}=b.dataset;if(a=="cancel")return ctl?.abort();if(busy){if(a!="go")return;ctl?.abort()}
+if(a=="go"){stop();return go(v)}
+if(a=="gen"){const typed=$("#new")?.value;S.items=S.items.flatMap(x=>/[,،]|\s(و|and|et)\s/.test(x.name)?x.name.split(/[,،]|\s+(?:و|and|et)\s+/).filter(n=>n.trim()).map(n=>({name:n.trim(),qty:""})):[x]);addItems(typed);persist();return generate()}
+if(a=="make")return make(v);
+if(a=="search"){const q=$("#q").value.trim().replace(/"/g,"");return q&&make(q)}
+if(a=="simple")return make(cur.title,true);
+if(a=="begin")started=true;
+if(a=="quick")return generate(["ready in 20 minutes total","healthy and liked by children","very cheap","use first what expires soonest: "+[...S.items].sort((x,y)=>days(x.exp)-days(y.exp)).slice(0,4).map(x=>x.name).join(", ")][v]);
+if(a=="tab")dtab=+v;
+if(a=="stab")stab=+v;
+if(a=="alt")return alts(+v);
+if(a=="pin")pin=food;
+if(a=="myfood"){food=S.foods[v];grams=100}
+if(a=="label"){const n=$("#ln").value.trim(),x=K.map((k,i)=>$("#l"+i).value===""?NaN:+$("#l"+i).value);if(!n||x.some(y=>!(y>=0))||x[0]>900||x[1]+x[2]+x[3]>100||x[4]>100){msg="bad";return render()}msg="";food={name:n.slice(0,60),label:true,...Object.fromEntries(K.map((k,i)=>[k,x[i]]))};grams=100;S.foods=[food,...(S.foods||[]).filter(f=>f.name!=food.name)].slice(0,30)}
+if(a=="log"){S.log=[...(S.log||[]),{d:today(),m:+v,name:food.name,g:grams,...scaled(food,grams)}].slice(-200);stab=1}
+if(a=="unlog")S.log.splice(+v,1);
+if(a=="idea")return generate("vegetarian nutritious meals with kcal and macros per serving");
+if(a=="cal")return lookup(v||$("#cal").value.trim());
+if(a=="meal")return generate("ideas for "+["breakfast","lunch","dinner","dessert","a snack"][v]);
+if(a=="fit")return generate("meals for an active adult, "+["easy to digest before training","for recovery after training","high in protein","balanced"][v]+"; give kcal and macros per serving");
+if(a=="ask"){const q=$("#ask").value.trim();if(!q)return;go("chat");return send(q)}
+if(a=="csend"){const q=$("#cin").value.trim();return q&&!thinking&&send(q)}
+if(a=="cnew"){chatId=0;chatList=0;draft="";return go("chat")}
+if(a=="chist")chatList=!chatList;
+if(a=="copen"){chatId=S.chats[+v].id;chatList=0}
+if(a=="cdel"){S.chats.splice(+v,1);chatId=0}
+if(a=="ccancel")return ctl2?.abort();
+if(a=="chip"){return send(CHIPS[+v].split("|")[L()])}
+if(a=="addshop"){S.shop=[...new Set([...(S.shop||[]),...cur.ingredients.filter(x=>!x.have&&!x.staple).map(x=>x.name)])];persist();return go("kit")}
+if(a=="bought")S.shop.splice(+v,1);
+if(a=="add")addItems($("#new").value);
+if(a=="del")S.items.splice(+v,1);
+if(a=="open"){const[s,i]=v.split(":");cur=S[s][i];serv=+cur.servings||2;return go("detail")}
+if(a=="serv")serv=Math.max(1,serv+ +v);
+if(a=="fav"){const i=S.fav.findIndex(x=>x.title==cur.title);i<0?S.fav.push(cur):S.fav.splice(i,1)}
+if(a=="chef"){step=0;return go("chef")}
+if(a=="step"){stop();step=Math.max(0,step+ +v)}
+if(a=="read"){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(cur.steps[step].text);u.lang=S.lang;speechSynthesis.speak(u)}catch{}return}
+if(a=="timer"){try{actx??=new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch{}if(tick){clearInterval(tick);tick=0;return}left=left||Math.round(cur.steps[step].minutes*60);tick=setInterval(()=>{left--;const c=$("#clock");if(c)c.textContent=left>0?clock(left):"✅";if(left<=0){clearInterval(tick);tick=0;left=0;beep();navigator.vibrate?.(500)}},1000);return}
+persist();render()};
+document.onchange=ev=>{const el=ev.target;
+if(el.id=="grams"){grams=Math.min(2000,Math.max(1,+el.value||100));return render()}
+if(el.id=="photo"||el.id=="photo2"){const f=el.files[0];el.value="";return f&&scan(f)}
+if(el.id=="lang"){S.lang=el.value;persist();return render()}
+if(el.dataset.f)S[el.dataset.f]=el.value;
+if(el.dataset.k)S.items[el.dataset.i][el.dataset.k]=el.value;
+persist()};
+render();
+(async()=>{if(!window.claude)return;
+ready=claude.use("sample").then(s=>{sample=s;if(!s){msg="noai";render()}}).catch(()=>{});
+try{const user=await claude.use("user"),db=await claude.use("db"),id=await user?.id();if(db&&id){store=db.doc("data/users/"+id+"/state");const snap=await store.get();const d=snap.exists&&snap.data(),newer=d&&(d.ts||0)>=startTs;if(newer)Object.assign(S,JSON.parse(JSON.stringify(d)));loaded=true;if(!newer&&startTs)persist();if(view=="home")render()}}catch{}})();
+</script></body></html>
